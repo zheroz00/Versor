@@ -225,6 +225,17 @@ function initDropZone() {
     fileInput.addEventListener('change', () => {
         handleFiles(fileInput.files);
     });
+
+    // Ctrl+V: add pasted images
+    document.addEventListener('paste', (e) => {
+        if (e.target.closest('input, textarea, [contenteditable]')) return;
+        const images = [...e.clipboardData.files].filter(f => f.type.startsWith('image/'));
+        if (!images.length) return;
+        e.preventDefault();
+        // Clipboard images are all named "image.png"; give each a unique name so handleFiles doesn't dedupe them
+        const stamp = Date.now();
+        handleFiles(images.map((f, i) => new File([f], `pasted-${stamp}-${i}.${f.type.split('/')[1]}`, { type: f.type })));
+    });
 }
 
 function handleFiles(files) {
